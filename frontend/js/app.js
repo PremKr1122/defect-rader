@@ -8,6 +8,20 @@ async function showReviews(cluster) {
   document.getElementById("reviews").replaceChildren(...rows.map(r => {
     const p = document.createElement("p");
     p.textContent = `${r.rating}★ ${r.title}: ${r.text}`;
+
+    const s = document.createElement("select");
+    ["Packaging", "Size and fit", "Quality", "Rust", "Not working", "Taste"]
+      .forEach((name, i) => s.add(new Option(name, i)));
+    s.value = cluster;
+    s.onchange = async () => {
+      const res = await fetch("/api/corrections", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({review: r.text, old_cluster: cluster, new_cluster: Number(s.value)})
+      });
+      alert(res.ok ? "Saved" : "Failed");
+    };
+    p.append(" ", s);
     return p;
   }));
 }

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Upload reviews</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <h1>Upload reviews</h1>
+  <p>CSV with columns title, text, rating, timestamp (YYYY-MM-DD), under 5 MB.</p>
+  <input type="file" id="file" accept=".csv">
+  <button id="send">Analyse reviews</button>
+  <p id="status" role="status"></p>
+  <a href="index.html">Back to dashboard</a>
+  <script>
+    document.getElementById("send").onclick = async () => {
+      const file = document.getElementById("file").files[0];
+      const status = document.getElementById("status");
+      if (!file) { status.textContent = "Choose a CSV file first."; return; }
+      const body = new FormData();
+      body.append("file", file);
+      status.textContent = "Analysing, this can take a minute...";
+      try {
+        const res = await fetch("/api/upload", {method: "POST", body});
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail);
+        location.href = "index.html?product=" + data.product_id;
+      } catch (e) {
+        status.textContent = "Upload failed: " + e.message;
+      }
+    };
+  </script>
+</body>
+</html>

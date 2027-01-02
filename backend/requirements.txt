@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+python-multipart
+pandas
+scikit-learn
+sentence-transformers
+joblib
+mysql-connector-python
+python-dotenv

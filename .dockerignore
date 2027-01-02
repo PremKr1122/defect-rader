@@ -1,0 +1,7 @@
+newenv
+data
+logs
+.git
+.env
+ml/models
+**/__pycache__

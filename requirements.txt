@@ -1,5 +1,5 @@
-pandas
+-r backend/requirements.txt
 jupyter
 matplotlib
-scikit-learn
-nltk
+pytest
+torchvision

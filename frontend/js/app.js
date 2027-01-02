@@ -1,44 +1,70 @@
+const $ = (id) => document.getElementById(id);
 const get = (url) => fetch(url).then(r => {
   if (!r.ok) throw new Error(r.status);
   return r.json();
 });
 
-async function showReviews(cluster) {
-  const rows = await get(`/api/issues/${cluster}/reviews`);
-  document.getElementById("reviews").replaceChildren(...rows.map(r => {
-    const p = document.createElement("p");
-    p.textContent = `${r.rating}★ ${r.title}: ${r.text}`;
+let product, issues;
 
+function button(text, cluster) {
+  const b = document.createElement("button");
+  b.textContent = text;
+  b.onclick = () => showReviews(cluster);
+  return b;
+}
+
+async function showReviews(cluster) {
+  const rows = await get(`/api/products/${product}/issues/${cluster}`);
+  $("reviews").replaceChildren(...rows.map(r => {
+    const p = document.createElement("p");
+    p.textContent = `${r.rating}★ ${r.title}: ${r.text} `;
     const s = document.createElement("select");
-    ["Packaging", "Size and fit", "Quality", "Rust", "Not working", "Taste"]
-      .forEach((name, i) => s.add(new Option(name, i)));
+    s.setAttribute("aria-label", "Correct the issue");
+    Object.entries(issues).forEach(([id, name]) => s.add(new Option(name, id)));
     s.value = cluster;
     s.onchange = async () => {
       const res = await fetch("/api/corrections", {
         method: "POST",
         headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({review: r.text, old_cluster: cluster, new_cluster: Number(s.value)})
+        body: JSON.stringify({product_id: product, review: r.text,
+                              old_cluster: cluster, new_cluster: Number(s.value)})
       });
-      alert(res.ok ? "Saved" : "Failed");
+      if (!res.ok) return alert("Could not save");
+      await showProduct();
+      showReviews(cluster);
     };
-    p.append(" ", s);
+    p.append(s);
     return p;
   }));
 }
 
-async function showAlerts() {
-  const box = document.getElementById("alerts");
+async function showProduct() {
   try {
-    const alerts = await get("/api/alerts");
-    box.replaceChildren(...alerts.reverse().map(a => {
-      const b = document.createElement("button");
-      b.textContent = `${a.quarter} · ${a.issue} · ${a.count} complaints`;
-      b.onclick = () => showReviews(a.cluster);
-      return b;
-    }));
+    const data = await get(`/api/products/${product}`);
+    issues = data.issues;
+    const alerts = data.alerts.reverse().map(a =>
+      button(`${a.quarter}: ${a.issue} (${a.count} complaints)`, a.cluster));
+    $("alerts").replaceChildren(...(alerts.length ? alerts : ["No spikes found."]));
+    $("issues").replaceChildren(...Object.entries(issues).map(([id, name]) =>
+      button(name, Number(id))));
   } catch (e) {
-    box.textContent = "Could not load alerts.";
+    $("alerts").textContent = "Could not load. Check that the server and MySQL are running.";
   }
 }
 
-showAlerts();
+async function start() {
+  const list = await get("/api/products");
+  if (!list.length) { $("alerts").textContent = "No products yet. Run the clustering script."; return; }
+  list.forEach(id => $("product").add(new Option(id, id)));
+  const wanted = new URLSearchParams(location.search).get("product");
+  product = list.includes(wanted) ? wanted : list[0];
+  $("product").value = product;
+  $("product").onchange = () => {
+    product = $("product").value;
+    $("reviews").textContent = "Choose an alert or issue.";
+    showProduct();
+  };
+  showProduct();
+}
+
+start();

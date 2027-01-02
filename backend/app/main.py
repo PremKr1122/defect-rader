@@ -1,11 +1,10 @@
 from fastapi import FastAPI
-from backend.app.routes import alerts
 from fastapi.staticfiles import StaticFiles
-from backend.app.routes import corrections
+
+from backend.app.routes import alerts, corrections, upload
 
 app = FastAPI(title="Defect Radar")
-app.include_router(alerts.router, prefix="/api")
-
-app.include_router(corrections.router, prefix="/api")
+for module in (alerts, corrections, upload):
+    app.include_router(module.router, prefix="/api")
 
 app.mount("/", StaticFiles(directory="frontend", html=True), name="frontend")

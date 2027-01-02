@@ -3,22 +3,26 @@ const get = (url) => fetch(url).then(r => {
   if (!r.ok) throw new Error(r.status);
   return r.json();
 });
+const make = (tag, className, text = "") =>
+  Object.assign(document.createElement(tag), {className, textContent: text});
 
 let product, issues;
 
-function button(text, cluster) {
-  const b = document.createElement("button");
-  b.textContent = text;
-  b.onclick = () => showReviews(cluster);
+function button(text, cluster, extra = "") {
+  const b = make("button", "btn item " + extra, text);
+  b.onclick = () => {
+    document.querySelectorAll(".item.active").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    showReviews(cluster);
+  };
   return b;
 }
 
 async function showReviews(cluster) {
   const rows = await get(`/api/products/${product}/issues/${cluster}`);
-  $("reviews").replaceChildren(...rows.map(r => {
-    const p = document.createElement("p");
-    p.textContent = `${r.rating}★ ${r.title}: ${r.text} `;
-    const s = document.createElement("select");
+  $("reviews").replaceChildren(...(rows.length ? rows.map(r => {
+    const card = make("article", "review");
+    const s = make("select", "");
     s.setAttribute("aria-label", "Correct the issue");
     Object.entries(issues).forEach(([id, name]) => s.add(new Option(name, id)));
     s.value = cluster;
@@ -33,17 +37,22 @@ async function showReviews(cluster) {
       await showProduct();
       showReviews(cluster);
     };
-    p.append(s);
-    return p;
-  }));
+    card.append(
+      make("div", "stars", "★".repeat(r.rating) + "☆".repeat(5 - r.rating)),
+      make("strong", "", r.title), make("p", "", r.text), s);
+    return card;
+  }) : ["No reviews in this group."]));
 }
 
 async function showProduct() {
   try {
     const data = await get(`/api/products/${product}`);
     issues = data.issues;
+    $("count").textContent = data.complaints;
+    $("issueCount").textContent = Object.keys(issues).length;
+    $("alertCount").textContent = data.alerts.length;
     const alerts = data.alerts.reverse().map(a =>
-      button(`${a.quarter}: ${a.issue} (${a.count} complaints)`, a.cluster));
+      button(`${a.quarter}: ${a.issue} (${a.count} complaints)`, a.cluster, "alert"));
     $("alerts").replaceChildren(...(alerts.length ? alerts : ["No spikes found."]));
     $("issues").replaceChildren(...Object.entries(issues).map(([id, name]) =>
       button(name, Number(id))));

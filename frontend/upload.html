@@ -3,16 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Upload reviews</title>
+  <title>Upload reviews | Defect Radar</title>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  <h1>Upload reviews</h1>
-  <p>CSV with columns title, text, rating, timestamp (YYYY-MM-DD), under 5 MB.</p>
-  <input type="file" id="file" accept=".csv">
-  <button id="send">Analyse reviews</button>
-  <p id="status" role="status"></p>
-  <a href="index.html">Back to dashboard</a>
+  <header>
+    <div class="bar">
+      <span class="brand"><span class="radar" aria-hidden="true"></span>Defect Radar</span>
+      <a class="btn" href="index.html">Dashboard</a>
+    </div>
+  </header>
+  <main class="narrow">
+    <section class="panel">
+      <h1>Upload reviews</h1>
+      <p>CSV with columns title, text, rating and timestamp (YYYY-MM-DD), under 5 MB.</p>
+      <input type="file" id="file" accept=".csv" aria-label="CSV file">
+      <button id="send" class="btn primary">Analyse reviews</button>
+      <p id="status" role="status"></p>
+    </section>
+  </main>
   <script>
     document.getElementById("send").onclick = async () => {
       const file = document.getElementById("file").files[0];

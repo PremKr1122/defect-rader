@@ -7,15 +7,30 @@
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  <h1>Defect Radar</h1>
-  <label>Product <select id="product"></select></label>
-  <p><a href="upload.html">Upload your own reviews</a></p>
-  <h2>Alerts</h2>
-  <div id="alerts">Loading...</div>
-  <h2>All issues</h2>
-  <div id="issues"></div>
-  <h2>Reviews</h2>
-  <div id="reviews">Choose an alert or issue.</div>
+  <header>
+    <div class="bar">
+      <span class="brand"><span class="radar" aria-hidden="true"></span>Defect Radar</span>
+      <a class="btn" href="upload.html">Upload reviews</a>
+    </div>
+  </header>
+  <main>
+    <div class="top">
+      <h1>Product health</h1>
+      <label>Product <select id="product"></select></label>
+    </div>
+    <div class="stats">
+      <div class="panel"><strong id="count">–</strong>complaints</div>
+      <div class="panel"><strong id="issueCount">–</strong>issue groups</div>
+      <div class="panel warn"><strong id="alertCount">–</strong>spike alerts</div>
+    </div>
+    <div class="grid">
+      <div>
+        <section class="panel"><h2>Alerts</h2><div id="alerts">Loading...</div></section>
+        <section class="panel"><h2>All issues</h2><div id="issues" class="chips"></div></section>
+      </div>
+      <section class="panel"><h2>Reviews</h2><div id="reviews">Choose an alert or issue.</div></section>
+    </div>
+  </main>
   <script src="js/app.js"></script>
 </body>
 </html>
